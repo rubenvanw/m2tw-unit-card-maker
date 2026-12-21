@@ -133,11 +133,12 @@ test('tone: neutral changes nothing, and lower contrast undoes higher contrast',
 });
 
 test('auto tone brings dark pictures into the range of the base cards', () => {
-  const dark = picture(169, 257, (x, y) => { const v = 8 + ((x * 13 + y * 7) % 90); return [v, v, v]; });
+  const dark = picture(169, 257, (x, y) => { const v = 5 + 140 * (((x * 13 + y * 7) % 100) / 100) ** 2; return [v, v, v]; });
   const tone = autoTone(dark);
   const m = measure(dark, toneTable(tone));
   assert.ok(m.mean >= TARGET.meanRange[0] && m.mean <= TARGET.meanRange[1], `mean ${m.mean}`);
   assert.ok(m.sd >= TARGET.sdRange[0] && m.sd <= TARGET.sdRange[1], `sd ${m.sd}`);
+  assert.ok(tone.contrast <= 6);
   const state = info(dark, { border: { mode: 'frame' }, tone });
   near(measure(renderPicture({ image: dark, state, toned: true })).mean, m.mean, 3);
 });

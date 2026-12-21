@@ -9,7 +9,8 @@
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
-    "test": "node --test",
+    "test": "node --test test/*.test.js",
+    "test:app": "node e2e/run.js",
     "build": "electron-builder --win portable"
   },
   "devDependencies": {
