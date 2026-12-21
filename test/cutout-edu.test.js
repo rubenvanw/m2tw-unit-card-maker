@@ -20,6 +20,20 @@ test('magic wand stops at other colours unless told to go everywhere', () => {
   assert.equal(magicWand(image, mask, -1, 0), 0);
 });
 
+test('magic wand removes loose specks but keeps larger parts', () => {
+  const field = { width: 60, height: 40, data: new Uint8ClampedArray(60 * 40 * 4) };
+  const part = (x, y) => (x > 30 && x < 45 && y > 10 && y < 30) || (x > 8 && x < 12 && y > 8 && y < 12);
+  for (let i = 0; i < 2400; i++) field.data.set(part(i % 60, Math.floor(i / 60)) ? [220, 220, 220, 255] : [40, 60, 20, 255], i * 4);
+  const mask = newMask(field);
+  magicWand(field, mask, 1, 1, { tolerance: 20, specks: 50 });
+  assert.equal(mask[10 * 60 + 10], 0);
+  assert.equal(mask[20 * 60 + 38], 255);
+  assert.equal(mask[11 * 60 + 31], 255); // the corner stays sharp
+  const all = newMask(field);
+  magicWand(field, all, 1, 1, { tolerance: 20 });
+  assert.equal(all[10 * 60 + 10], 255);
+});
+
 test('magic wand handles a full screenshot', () => {
   const big = { width: 1920, height: 1080, data: new Uint8ClampedArray(1920 * 1080 * 4) };
   assert.equal(magicWand(big, newMask(big), 5, 5), 1920 * 1080);

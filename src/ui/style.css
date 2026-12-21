@@ -152,5 +152,6 @@ input[type="color"] { width: 48px; height: 26px; padding: 2px; background: var(-
 
 [data-kind="unit"] .info-only, [data-kind="info"] .unit-only { display: none; }
 [data-tool="move"] .wand-only, [data-tool="erase"] .wand-only, [data-tool="restore"] .wand-only,
-[data-tool="move"] .brush-only, [data-tool="wand"] .brush-only { display: none; }
+[data-tool="move"] .brush-only, [data-tool="wand"] .brush-only,
+[data-tool="smart"] .wand-only, [data-tool="smart"] .brush-only, body:not([data-tool="smart"]) .smart-only { display: none; }
 [data-border="frame"] .plain-only, [data-border="none"] .plain-only { display: none; }

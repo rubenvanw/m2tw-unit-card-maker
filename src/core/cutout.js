@@ -2,25 +2,60 @@
 
 export const newMask = (image) => new Uint8Array(image.width * image.height).fill(255);
 
+const softened = new WeakMap();
+
+/** The picture with every pixel averaged with its neighbours, which evens out grass. Kept per image. */
+function soften(image) {
+  let out = softened.get(image);
+  if (out) return out;
+  const { width, height, data } = image;
+  out = new Uint8ClampedArray(data.length);
+  for (let y = 0; y < height; y++) {
+    const y0 = Math.max(0, y - 1), y1 = Math.min(height - 1, y + 1);
+    for (let x = 0; x < width; x++) {
+      const x0 = Math.max(0, x - 1), x1 = Math.min(width - 1, x + 1);
+      let r = 0, g = 0, b = 0;
+      for (let v = y0; v <= y1; v++) {
+        for (let p = (v * width + x0) * 4, end = (v * width + x1) * 4; p <= end; p += 4) {
+          r += data[p]; g += data[p + 1]; b += data[p + 2];
+        }
+      }
+      const n = (y1 - y0 + 1) * (x1 - x0 + 1), d = (y * width + x) * 4;
+      out[d] = r / n; out[d + 1] = g / n; out[d + 2] = b / n;
+    }
+  }
+  softened.set(image, out);
+  return out;
+}
+
 /**
  * Magic wand: set every pixel that looks like the clicked one to `value`.
- * With `connected`, only pixels joined to the clicked one change. Returns how many were selected.
+ * With `connected`, only pixels joined to the clicked one change. Loose bits of up to `specks` pixels
+ * that are left standing in the removed area go too. Returns how many pixels were selected.
  */
-export function magicWand(image, mask, x, y, { tolerance = 30, connected = true, value = 0 } = {}) {
+export function magicWand(image, mask, x, y, { tolerance = 30, connected = true, value = 0, specks = 0 } = {}) {
   const { width, height, data } = image;
   x = Math.floor(x); y = Math.floor(y);
   if (x < 0 || y < 0 || x >= width || y >= height) return 0;
   const start = y * width + x;
-  const r = data[start * 4], g = data[start * 4 + 1], b = data[start * 4 + 2];
+  const soft = soften(image);
+  const r = soft[start * 4], g = soft[start * 4 + 1], b = soft[start * 4 + 2];
   const limit = tolerance * tolerance * 3;
   const like = (at) => {
     const p = at * 4;
-    return (data[p] - r) ** 2 + (data[p + 1] - g) ** 2 + (data[p + 2] - b) ** 2 <= limit;
+    // Either the pixel itself or its surroundings may match: that catches grass but keeps edges sharp.
+    return (data[p] - r) ** 2 + (data[p + 1] - g) ** 2 + (data[p + 2] - b) ** 2 <= limit
+      || (soft[p] - r) ** 2 + (soft[p + 1] - g) ** 2 + (soft[p + 2] - b) ** 2 <= limit;
+  };
+  const chosen = new Uint8Array(mask.length);
+  const finish = () => {
+    if (!value && specks) removeSpecks(mask, chosen, width, specks);
+    return count;
   };
   let count = 0;
   if (!connected) {
-    for (let at = 0; at < mask.length; at++) if (like(at)) { mask[at] = value; count++; }
-    return count;
+    for (let at = 0; at < mask.length; at++) if (like(at)) { mask[at] = value; chosen[at] = 1; count++; }
+    return finish();
   }
   const seen = new Uint8Array(mask.length);
   const stack = [start];
@@ -33,6 +68,7 @@ export function magicWand(image, mask, x, y, { tolerance = 30, connected = true,
   while (stack.length) {
     const at = stack.pop();
     mask[at] = value;
+    chosen[at] = 1;
     count++;
     const px = at % width;
     if (px > 0) visit(at - 1);
@@ -40,7 +76,35 @@ export function magicWand(image, mask, x, y, { tolerance = 30, connected = true,
     if (at >= width) visit(at - width);
     if (at < mask.length - width) visit(at + width);
   }
-  return count;
+  return finish();
+}
+
+/** Remove small kept areas that touch the removed pixels in `chosen`. */
+function removeSpecks(mask, chosen, width, largest) {
+  const state = new Uint8Array(mask.length); // 1 = looked at, 2 = part of something large
+  const around = (at, visit) => {
+    const x = at % width;
+    if (x > 0) visit(at - 1);
+    if (x < width - 1) visit(at + 1);
+    if (at >= width) visit(at - width);
+    if (at < mask.length - width) visit(at + width);
+  };
+  const look = (start) => {
+    if (!mask[start] || state[start]) return;
+    const list = [start];
+    state[start] = 1;
+    let large = false;
+    for (let i = 0; i < list.length && !large; i++) {
+      around(list[i], (at) => {
+        if (!mask[at]) return;
+        if (state[at] === 2) large = true;
+        else if (!state[at]) { state[at] = 1; list.push(at); }
+      });
+      if (list.length > largest) large = true;
+    }
+    for (const at of list) if (large) state[at] = 2; else mask[at] = 0;
+  };
+  for (let at = 0; at < mask.length; at++) if (chosen[at]) around(at, look);
 }
 
 /** Paint a round brush stroke from one point to another, with a one pixel soft rim. */
