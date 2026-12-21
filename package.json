@@ -5,10 +5,15 @@
   "description": "Make unit info cards and unit cards for Medieval II: Total War from screenshots",
   "author": "rubenvanw",
   "private": true,
+  "type": "module",
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
     "test": "node --test",
     "build": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
   }
 }
