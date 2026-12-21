@@ -12,10 +12,10 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { launch } from './driver.js';
 import { editor } from './editor.js';
-import { cutout } from './cutout.js';
+import { cutout, smart } from './cutout.js';
 import { saving, projects, prepareMod } from './saving.js';
 
-const PARTS = { editor, cutout, saving, projects };
+const PARTS = { editor, cutout, smart, saving, projects };
 const root = fileURLToPath(new URL('..', import.meta.url));
 const repo = process.env.SUBMOD_REPO ?? path.join(root, '../jlmp_vanilla_kingdoms_unit_submod_github_repo');
 const shot = path.join(repo, 'screenshots/unit_info/fianna.jpg');

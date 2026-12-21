@@ -27,9 +27,18 @@ because the file unpacks itself first.
 3. Click **Auto tone** to match the brightness and contrast of the base game's cards, or use the sliders.
 4. For an info card, choose a border: the game's frame, a plain border in any colour and thickness, both, or none.
    Black bars and dark edges are optional.
-5. For a unit card, remove the background with the magic wand and the eraser.
-   For a busy background, **Erase all** and then painting the soldier back with **Restore** is often quicker.
+5. For a unit card, remove the background with **Smart cut** (see below).
 6. Choose your mod's `data` folder, the faction and the unit, and click **Save to mod**.
+
+### Cutting out a soldier for a unit card
+
+1. Zoom in on the soldier first, then choose **Smart cut** and draw a loose line all the way around them.
+2. Is something missing, such as a weapon or a leg? Draw a line over it. This only ever adds.
+3. Is there too much, such as another soldier? Hold Shift and draw over it. This only ever takes away.
+4. Use **Erase** and **Restore** for the last details, and **Soft edges** for a smoother border.
+
+A soldier who stands apart, in colours unlike the ground, needs the fewest lines. **Wand** suits even backgrounds such as
+sky: click a colour, then move the tolerance until it looks right.
 
 | Card | Saved as |
 | --- | --- |
@@ -50,7 +59,7 @@ screenshot by its place on your computer, so keep that file.
 | Ctrl+Z, Ctrl+Y | Undo, redo |
 | Ctrl+O, Ctrl+V | Open or paste a picture |
 | Ctrl+S | Save to mod |
-| M, W, E, R | Move, magic wand, erase, restore (unit cards) |
+| M, S, W, E, R | Move, smart cut, wand, erase, restore (unit cards) |
 | [ and ] | Smaller or larger brush |
 | Double-click a slider's name | Reset that slider |
 

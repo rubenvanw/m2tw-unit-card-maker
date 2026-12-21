@@ -83,11 +83,13 @@
         <h2>Cut-out</h2>
         <div class="choices" id="tools">
           <label title="M"><input type="radio" name="tool" value="move" checked><span>Move</span></label>
-          <label title="W"><input type="radio" name="tool" value="wand"><span>Magic wand</span></label>
+          <label title="S"><input type="radio" name="tool" value="smart"><span>Smart cut</span></label>
+          <label title="W"><input type="radio" name="tool" value="wand"><span>Wand</span></label>
           <label title="E"><input type="radio" name="tool" value="erase"><span>Erase</span></label>
           <label title="R"><input type="radio" name="tool" value="restore"><span>Restore</span></label>
         </div>
         <p id="tool-help" class="note"></p>
+        <div class="row smart-only"><button id="new-outline">New outline</button></div>
         <div class="slider wand-only"><label for="tolerance">Tolerance</label><input type="range" id="tolerance" min="1" max="120" value="28"><output></output></div>
         <label class="tick wand-only"><input type="checkbox" id="connected" checked> Only connected areas</label>
         <div class="slider brush-only"><label for="brush">Brush size</label><input type="range" id="brush" min="2" max="120" value="24"><output></output></div>

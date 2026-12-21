@@ -146,17 +146,25 @@ export class Stage {
   setSource(image) { paint(this.source, image); }
   setCard(card) { paint(this.card, card); this.draw(); }
 
-  drawPicture(canvas, l, alpha) {
+  /** Draw something in source pixels: it moves, turns and zooms with the picture. */
+  onPicture(l, draw) {
     const { ctx } = this;
     const { view } = this.editor.state;
     ctx.save();
-    ctx.globalAlpha = alpha;
     ctx.translate(l.midX, l.midY);
     ctx.rotate((view.angle * Math.PI) / 180);
     ctx.scale((view.flip ? -1 : 1) * l.pictureScale, l.pictureScale);
-    ctx.imageSmoothingEnabled = l.pictureScale < 3;
-    ctx.drawImage(canvas, -view.cx, -view.cy);
+    ctx.translate(-view.cx, -view.cy);
+    draw(ctx);
     ctx.restore();
+  }
+
+  drawPicture(canvas, l, alpha) {
+    this.onPicture(l, (ctx) => {
+      ctx.globalAlpha = alpha;
+      ctx.imageSmoothingEnabled = l.pictureScale < 3;
+      ctx.drawImage(canvas, 0, 0);
+    });
   }
 
   checkers(x, y, width, height) {
