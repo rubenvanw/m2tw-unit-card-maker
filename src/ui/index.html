@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:">
+  <title>Unit Card Maker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-kind="info">
+  <header>
+    <button id="open" class="main">Open picture</button>
+    <span id="picture-name"></span>
+    <span class="space"></span>
+    <button id="undo" title="Ctrl+Z">Undo</button>
+    <button id="redo" title="Ctrl+Y">Redo</button>
+  </header>
+
+  <main>
+    <section id="work">
+      <canvas id="stage"></canvas>
+      <div id="empty">
+        <h1>Drop a screenshot here</h1>
+        <p>You can also paste one with Ctrl+V, or choose a file. JPG, PNG, TGA and BMP work.</p>
+        <button id="open-large" class="main">Open picture</button>
+      </div>
+      <div id="view-bar">
+        <button id="zoom-out" title="Zoom out (-)">&minus;</button>
+        <button id="zoom-in" title="Zoom in (+)">+</button>
+        <button id="fill" title="Largest part of the picture without empty edges">Fill</button>
+        <button id="fit" title="Show the whole picture">Fit</button>
+        <button id="flip" title="Mirror left and right">Flip</button>
+        <button id="reset-view" title="Undo all moving, zooming, turning and flipping">Reset</button>
+      </div>
+      <div id="message" role="status"></div>
+    </section>
+
+    <aside>
+      <section>
+        <h2>Real size</h2>
+        <div class="cards">
+          <figure>
+            <canvas id="preview" width="191" height="280"></canvas>
+            <figcaption>Your card</figcaption>
+          </figure>
+          <figure id="compare-box" hidden>
+            <canvas id="compare"></canvas>
+            <figcaption id="compare-name"></figcaption>
+          </figure>
+        </div>
+        <p id="stats" class="note"></p>
+        <button id="pick-compare">Compare with a card</button>
+      </section>
+
+      <section>
+        <h2>Position</h2>
+        <p class="note">Drag to move and scroll to zoom. Arrow keys move 1 pixel, or 10 with Shift.</p>
+        <div data-sliders="position"></div>
+      </section>
+
+      <section>
+        <h2>Tone</h2>
+        <div class="row">
+          <button id="auto-tone" title="Match the brightness and contrast of the base game's cards">Auto tone</button>
+          <button id="reset-tone">Reset tone</button>
+        </div>
+        <div data-sliders="tone"></div>
+      </section>
+
+      <section class="info-only">
+        <h2>Border</h2>
+        <div class="choices">
+          <label><input type="radio" name="border" value="frame" data-value="border.mode"><span>Game frame</span></label>
+          <label><input type="radio" name="border" value="plain" data-value="border.mode"><span>Plain</span></label>
+          <label><input type="radio" name="border" value="both" data-value="border.mode"><span>Both</span></label>
+          <label><input type="radio" name="border" value="none" data-value="border.mode"><span>None</span></label>
+        </div>
+        <div class="plain-only">
+          <div data-sliders="border"></div>
+          <div class="colour"><label for="border-colour">Colour</label><input type="color" id="border-colour" data-value="border.colour"></div>
+        </div>
+        <div class="colour"><label for="background">Empty space</label><input type="color" id="background" data-value="background"></div>
+      </section>
+
+      <section class="info-only">
+        <h2>Black bars and edges</h2>
+        <div data-sliders="bars"></div>
+        <div data-sliders="effects"></div>
+      </section>
+    </aside>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -61,8 +61,9 @@ export function autoTone(image, tone = NEUTRAL_TONE) {
   if (inside(now.mean, TARGET.meanRange) && inside(now.sd, TARGET.sdRange)) return flat;
   let best = flat;
   let bestScore = Infinity;
+  // More contrast than 6 looks harsh, even when the numbers fit better.
   for (let g = 60; g <= 220; g += 5) {
-    for (let c = 0; c <= 8; c += 0.5) {
+    for (let c = 0; c <= 6; c += 0.5) {
       const test = { ...flat, gamma: g / 100, contrast: c };
       const m = measure(image, toneTable(test));
       const score = ((m.mean - TARGET.mean) / 12) ** 2 + ((m.sd - TARGET.sd) / 8) ** 2

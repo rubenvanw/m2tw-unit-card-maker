@@ -32,7 +32,7 @@ const cards = [
 
 const skip = existsSync(shots) ? false : 'the submod folder is not on this computer';
 let frame;
-test.before(async () => { if (!skip) frame = await rgba(here('../assets/frame_template.png'), 191, 280); });
+test.before(async () => { if (!skip) frame = decodeTga(await readFile(here('../assets/frame.tga'))); });
 
 for (const [shot, card, [width, height, x, y], tone] of cards) {
   test(`rebuilds ${card}`, { skip }, async () => {
