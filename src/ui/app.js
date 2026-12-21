@@ -10,7 +10,9 @@ import { Stage } from './stage.js';
 import { Cutout } from './cutout.js';
 import { buildControls } from './controls.js';
 import { decodePicture, paint } from './pictures.js';
-import { $, say, fail, attempt } from './page.js';
+import { SavePanel } from './save-panel.js';
+import { readProject, writeProject } from './project.js';
+import { $, say, fail, attempt, ask } from './page.js';
 
 const { files } = window;
 
@@ -21,15 +23,21 @@ async function start() {
   const cutout = new Cutout(editor, stage);
 
   // --- Drawing: at most once per screen refresh ---
-  let card = null;
   let waiting = false;
+  let measuring;
   const render = () => {
     waiting = false;
     if (!editor.image) return;
     const { image, mask, state, frame } = editor;
-    card = renderCard({ image, mask, state, frame });
+    const card = renderCard({ image, mask, state, frame });
     stage.setCard(card);
     paint($('preview'), card);
+    // Measuring costs as much as drawing, so it waits until the picture stands still.
+    clearTimeout(measuring);
+    if (!isUnit(state)) measuring = setTimeout(showStats, 120);
+  };
+  const showStats = () => {
+    const { image, mask, state } = editor;
     const m = measure(renderPicture({ image, mask, state, toned: true }));
     const [lo, hi] = TARGET.meanRange, [slo, shi] = TARGET.sdRange;
     $('stats').textContent = `Brightness ${Math.round(m.mean)} (base cards ${lo}-${hi}), contrast ${Math.round(m.sd)} (${slo}-${shi})`;
@@ -58,8 +66,10 @@ async function start() {
   showState();
 
   // --- Opening pictures ---
+  const mayReplace = async () => !editor.unsaved
+    || ask('Open another picture?', 'The changes to this card are not saved yet.', 'Open');
   const load = attempt(async (picture) => {
-    if (!picture) return;
+    if (!picture || !(await mayReplace())) return;
     const image = await decodePicture(new Uint8Array(picture.bytes), picture.name);
     editor.setPicture(image, { name: picture.name, path: picture.path ?? '' });
     say(`Opened ${picture.name}`);
@@ -109,14 +119,60 @@ async function start() {
 
   // --- Compare with another card ---
   const compare = (image, name) => {
+    $('compare-box').hidden = !image;
+    if (!image) return;
     paint($('compare'), image);
     $('compare-name').textContent = name;
-    $('compare-box').hidden = false;
   };
+  let picked = false; // a card chosen by hand stays until the mod has a card to show
   $('pick-compare').addEventListener('click', attempt(async () => {
-    const picked = await files.pickCard();
-    if (picked) compare(await decodePicture(new Uint8Array(picked.bytes), picked.name), picked.name);
+    const other = await files.pickCard();
+    if (!other) return;
+    compare(await decodePicture(new Uint8Array(other.bytes), other.name), other.name);
+    picked = true;
   }));
+
+  // --- Saving ---
+  const finished = () => {
+    const { image, mask, state, frame } = editor;
+    return renderCard({ image, mask, state, frame });
+  };
+  const panel = new SavePanel(editor, {
+    card: finished,
+    showExisting: (bytes) => {
+      if (!bytes && picked) return;
+      picked = false;
+      compare(bytes && decodeTga(bytes), 'Now in the mod');
+    },
+  });
+  attempt(async () => panel.setMod(await files.mod()))();
+
+  $('save-project').addEventListener('click', attempt(async () => {
+    if (!editor.image) return;
+    const { faction, name } = panel.target;
+    const path = await files.saveProject(name || editor.picture.name.replace(/\.[^.]*$/, ''), await writeProject(editor, { faction, name }));
+    if (!path) return;
+    editor.markSaved();
+    say(`Saved ${path}`);
+  }));
+  $('open-project').addEventListener('click', attempt(async () => {
+    if (!(await mayReplace())) return;
+    const opened = await files.openProject();
+    if (!opened) return;
+    const project = readProject(opened.text);
+    let { picture } = opened;
+    if (project.embedded) picture = { name: project.picture.name, path: '', bytes: project.embedded };
+    if (!picture) {
+      const find = await ask('Where is the picture?', `${project.picture.name} was moved or deleted. Choose it to open this project.`, 'Choose picture');
+      picture = find && (await files.openPicture());
+      if (!picture) return;
+    }
+    const image = await decodePicture(new Uint8Array(picture.bytes), project.embedded ? 'picture.png' : picture.name);
+    editor.setPicture(image, { name: picture.name, path: picture.path }, { state: project.state, mask: project.maskFor(image) });
+    panel.setTarget(project.target);
+    say('Project opened');
+  }));
+  window.addEventListener('beforeunload', (e) => { if (editor.unsaved) e.preventDefault(); });
 
   // --- Keyboard ---
   const nudge = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
@@ -126,6 +182,7 @@ async function start() {
     if (document.querySelector('dialog[open]')) return;
     const typing = e.target.closest('input:not([type=range]):not([type=radio]):not([type=checkbox]), select');
     if (e.ctrlKey && key === 'o') { e.preventDefault(); open(); return; }
+    if (e.ctrlKey && key === 's') { e.preventDefault(); $('save').click(); return; }
     if (typing) return;
     if (e.ctrlKey && (key === 'y' || (key === 'z' && e.shiftKey))) { e.preventDefault(); editor.step(1); return; }
     if (e.ctrlKey && key === 'z') { e.preventDefault(); editor.step(-1); return; }

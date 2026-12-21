@@ -1,6 +1,6 @@
 // Runs the real app and controls it over the Chrome debugging protocol, with real mouse and key input.
 
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:net';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -24,11 +24,25 @@ async function until(check, what, ms = 20000) {
   }
 }
 
-export async function launch({ command, args = [], profile, shots }) {
+export async function launch({ command, args = [], env = {}, profile, shots }) {
   const port = await freePort();
-  const child = spawn(command, [...args, `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`], {
+  const child = spawn(command, [
+    ...args,
+    `--remote-debugging-port=${port}`,
+    `--user-data-dir=${profile}`,
+    // Windows of other parts can cover this one; keep drawing anyway.
+    '--disable-backgrounding-occluded-windows',
+    '--disable-renderer-backgrounding',
+    '--disable-features=CalculateNativeWinOcclusion',
+  ], {
     stdio: ['ignore', 'pipe', 'pipe'],
+    env: { ...process.env, ...env },
   });
+  // A built .exe starts more programs of its own, so end everything that came from this child.
+  const stop = () => {
+    if (process.platform === 'win32') spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F']);
+    else child.kill();
+  };
   let log = '';
   child.stdout.on('data', (d) => { log += d; });
   child.stderr.on('data', (d) => { log += d; });
@@ -37,7 +51,7 @@ export async function launch({ command, args = [], profile, shots }) {
     const list = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
     return list.find((t) => t.type === 'page' && t.url.endsWith('index.html'));
   }, 'the window', 60000).catch((err) => {
-    child.kill();
+    stop();
     throw new Error(`${err.message}\n${log}`);
   });
 
@@ -112,12 +126,13 @@ export async function launch({ command, args = [], profile, shots }) {
       await send('Input.dispatchKeyEvent', { type: 'keyUp', ...event });
       await app.settle();
     },
-    async drop(file) {
+    async drop(file, { opens = true } = {}) {
       const p = await app.centre('#work');
       const data = { items: [], files: [path.resolve(file)], dragOperationsMask: 1 };
       for (const type of ['dragEnter', 'dragOver', 'drop']) {
         await send('Input.dispatchDragEvent', { type, ...p, data });
       }
+      if (!opens) { await app.settle(); return; }
       const name = path.basename(file);
       await app.until(`document.querySelector('#picture-name').textContent.startsWith(${JSON.stringify(name)})`, `${name} to open`);
       await app.settle();
@@ -131,10 +146,14 @@ export async function launch({ command, args = [], profile, shots }) {
     },
     /** One pixel of a canvas as [r, g, b, a]. */
     pixel: (selector, x, y) => app.run(`[...document.querySelector(${JSON.stringify(selector)}).getContext('2d').getImageData(${x}, ${y}, 1, 1).data]`),
-    /** A number that changes when a canvas changes. */
+    /**
+     * A number that changes when a canvas changes. Colours of half-transparent pixels are left out:
+     * Chromium can return those one step different each time they are read.
+     */
     print: (selector) => app.run(`(() => { const c = document.querySelector(${JSON.stringify(selector)});
       const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 7;
-      for (const v of d) h = (h * 31 + v) | 0; return h; })()`),
+      for (let i = 0; i < d.length; i++) { const a = d[i | 3]; h = (h * 31 + (a === 255 ? d[i] : a)) | 0; }
+      return h; })()`),
     async shot(name) {
       const { data } = await send('Page.captureScreenshot', { format: 'png' });
       await mkdir(shots, { recursive: true });
@@ -144,7 +163,7 @@ export async function launch({ command, args = [], profile, shots }) {
       const gone = new Promise((resolve) => child.once('exit', resolve));
       send('Browser.close').catch(() => {}); // the connection ends before an answer comes
       const ended = await Promise.race([gone.then(() => true), sleep(5000).then(() => false)]);
-      if (!ended) child.kill();
+      if (!ended) stop();
     },
   };
   await app.until('document.body.classList.contains("ready")', 'the page');

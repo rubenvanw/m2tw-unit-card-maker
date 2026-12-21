@@ -1,0 +1,81 @@
+// Moving, zooming, tone and borders of an info card.
+
+import assert from 'node:assert/strict';
+
+const sameColour = (a, b, d = 3) => assert.ok(a.every((v, i) => Math.abs(v - b[i]) <= d), `${a} is not ${b}`);
+
+export async function editor(app, check, { shot }) {
+  const stage = await app.centre('#stage');
+
+  await check('starts empty', async () => {
+    await app.shot('1-empty');
+    assert.equal(await app.run('document.querySelector("#undo").disabled'), true);
+  });
+
+  await check('opens a dropped screenshot', async () => {
+    await app.drop(shot);
+    assert.match(await app.run('document.querySelector("#picture-name").textContent'), /1920 x 1080/);
+    assert.equal((await app.pixel('#preview', 95, 140))[3], 255);
+    assert.equal((await app.pixel('#preview', 0, 0))[3], 0);
+    await app.shot('2-opened');
+  });
+
+  await check('dragging moves the picture', async () => {
+    const before = await app.print('#preview');
+    await app.drag(stage, { x: stage.x + 250, y: stage.y });
+    assert.notEqual(await app.print('#preview'), before);
+  });
+
+  await check('scrolling zooms, and undo and redo work', async () => {
+    const before = await app.print('#preview');
+    await app.wheel(stage, -400);
+    const zoomed = await app.print('#preview');
+    assert.notEqual(zoomed, before);
+    await app.key('z', 2);
+    assert.equal(await app.print('#preview'), before);
+    await app.key('y', 2);
+    assert.equal(await app.print('#preview'), zoomed);
+  });
+
+  await check('arrow keys move by one card pixel', async () => {
+    const p = await app.pixel('#preview', 60, 140);
+    await app.run('document.activeElement.blur()');
+    await app.key('ArrowRight');
+    sameColour(await app.pixel('#preview', 61, 140), p);
+    await app.key('ArrowLeft');
+  });
+
+  await check('auto tone brings the picture into range', async () => {
+    await app.click('#auto-tone');
+    await new Promise((r) => setTimeout(r, 250)); // measured shortly after the last change
+    const [, mean] = /Brightness (\d+)/.exec(await app.run('document.querySelector("#stats").textContent'));
+    assert.ok(mean >= 78 && mean <= 107, `brightness is ${mean}`);
+    await app.shot('3-frame');
+  });
+
+  await check('plain black border and bars', async () => {
+    await app.click('input[value="plain"] + span');
+    await app.set('#s-border-thickness', 8);
+    assert.deepEqual(await app.pixel('#preview', 7, 140), [0, 0, 0, 255]);
+    await app.set('#s-bars-top', 30);
+    assert.deepEqual(await app.pixel('#preview', 95, 29), [0, 0, 0, 255]);
+    await app.set('#border-colour', '#803010');
+    assert.deepEqual(await app.pixel('#preview', 2, 140), [128, 48, 16, 255]);
+    await app.shot('4-plain-border');
+    await app.set('#border-colour', '#000000');
+    await app.set('#s-bars-top', 0);
+  });
+
+  await check('flip and straighten', async () => {
+    const before = await app.print('#preview');
+    await app.click('#flip');
+    assert.notEqual(await app.print('#preview'), before);
+    await app.click('#flip');
+    assert.equal(await app.print('#preview'), before);
+    await app.set('#s-view-angle', 8);
+    await app.shot('5-turned');
+    await app.set('#s-view-angle', 0);
+    assert.equal(await app.print('#preview'), before);
+    await app.click('input[value="frame"] + span');
+  });
+}

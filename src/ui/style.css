@@ -130,6 +130,18 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--gold); }
 .choices input:checked + span { background: var(--gold); color: #201809; font-weight: 600; }
 .choices input:focus-visible + span { outline: 2px solid var(--text); outline-offset: -3px; }
 
+.field { display: grid; grid-template-columns: 92px 1fr; align-items: center; gap: 10px; margin-bottom: 8px; }
+.field .row { margin: 0; }
+.field select, .field input { width: 100%; min-width: 0; }
+.field .row select { flex: 1; }
+.field .row button { white-space: nowrap; }
+#place { overflow-wrap: anywhere; user-select: text; }
+
+dialog { width: 420px; padding: 18px 20px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
+dialog p { margin: 0 0 16px; overflow-wrap: anywhere; }
+dialog .row { margin: 0; justify-content: flex-end; }
+
 .tick { display: flex; align-items: center; gap: 8px; min-height: 28px; }
 input[type="checkbox"] { accent-color: var(--gold); width: 16px; height: 16px; margin: 0; }
 #kinds { margin: 0; }

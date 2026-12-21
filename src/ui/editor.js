@@ -16,6 +16,7 @@ export class Editor {
     this.listeners = new Set();
     this.history = [];
     this.at = -1;
+    this.saved = null;
   }
 
   onChange(listener) { this.listeners.add(listener); }
@@ -31,6 +32,7 @@ export class Editor {
     this.history = [];
     this.at = -1;
     this.commit();
+    this.markSaved();
     this.emit('picture');
   }
 
@@ -53,6 +55,10 @@ export class Editor {
     this.at = this.history.length - 1;
     this.emit('history');
   }
+
+  /** The work so far is stored; only later changes count as unsaved. */
+  markSaved() { this.saved = this.history[this.at] ?? null; }
+  get unsaved() { return this.image !== null && this.history[this.at] !== this.saved; }
 
   get canUndo() { return this.at > 0; }
   get canRedo() { return this.at < this.history.length - 1; }
