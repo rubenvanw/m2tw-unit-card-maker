@@ -5,6 +5,21 @@ A Windows app for making Medieval II: Total War cards from screenshots:
 - **Info cards**: the large framed card you see when you right-click a unit (191 x 280)
 - **Unit cards**: the card in the unit bar, with a transparent background (191 x 280, or 48 x 64 like the base game)
 
+## Starting the app
+
+Double-click `dist\Unit Card Maker.exe` in this folder. There is nothing to install. It takes a few seconds to open,
+because the file unpacks itself first.
+
+- **For a shortcut on your desktop**, right-click the `.exe` and choose **Send to > Desktop (create shortcut)**.
+  Don't pin the running app to the taskbar: that pin points to a temporary folder.
+- **If Windows shows a SmartScreen warning**, click **More info > Run anyway**. The app is not signed.
+- **If there is no `dist` folder**, for example after cloning, make the app first. This needs [Node.js 24](https://nodejs.org):
+
+  ```
+  npm install
+  npm run build
+  ```
+
 ## Using it
 
 1. Drop a screenshot on the window, paste one with Ctrl+V, or click **Open picture**.
