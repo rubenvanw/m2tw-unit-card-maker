@@ -1,0 +1,5 @@
+node_modules/
+dist/
+# Local test output and personal pictures
+tmp/
+screenshots/

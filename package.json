@@ -1,0 +1,14 @@
+{
+  "name": "m2tw-unit-card-maker",
+  "productName": "Unit Card Maker",
+  "version": "1.0.0",
+  "description": "Make unit info cards and unit cards for Medieval II: Total War from screenshots",
+  "author": "rubenvanw",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "build": "electron-builder --win portable"
+  }
+}
