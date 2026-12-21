@@ -130,8 +130,15 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--gold); }
 .choices input:checked + span { background: var(--gold); color: #201809; font-weight: 600; }
 .choices input:focus-visible + span { outline: 2px solid var(--text); outline-offset: -3px; }
 
+.tick { display: flex; align-items: center; gap: 8px; min-height: 28px; }
+input[type="checkbox"] { accent-color: var(--gold); width: 16px; height: 16px; margin: 0; }
+#kinds { margin: 0; }
+#kinds span { padding: 5px 14px; white-space: nowrap; }
+
 .colour { display: grid; grid-template-columns: 92px auto; align-items: center; gap: 10px; min-height: 32px; justify-content: start; }
 input[type="color"] { width: 48px; height: 26px; padding: 2px; background: var(--control); border: 1px solid var(--line); border-radius: 5px; }
 
-[data-kind="unit"] .info-only { display: none; }
+[data-kind="unit"] .info-only, [data-kind="info"] .unit-only { display: none; }
+[data-tool="move"] .wand-only, [data-tool="erase"] .wand-only, [data-tool="restore"] .wand-only,
+[data-tool="move"] .brush-only, [data-tool="wand"] .brush-only { display: none; }
 [data-border="frame"] .plain-only, [data-border="none"] .plain-only { display: none; }

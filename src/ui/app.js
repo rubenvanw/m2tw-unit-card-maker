@@ -7,6 +7,7 @@ import { NEUTRAL_TONE, TARGET, autoTone, measure } from '../core/tone.js';
 import { windowOf, isUnit } from '../core/card.js';
 import { Editor } from './editor.js';
 import { Stage } from './stage.js';
+import { Cutout } from './cutout.js';
 import { buildControls } from './controls.js';
 import { decodePicture, paint } from './pictures.js';
 import { $, say, fail, attempt } from './page.js';
@@ -17,6 +18,7 @@ async function start() {
   const editor = new Editor(decodeTga(await files.frame()));
   const stage = new Stage($('stage'), editor);
   buildControls(editor);
+  const cutout = new Cutout(editor, stage);
 
   // --- Drawing: at most once per screen refresh ---
   let card = null;
@@ -96,8 +98,8 @@ async function start() {
     s.view = { ...fillView(editor.image, s), angle: 0, flip: false };
   }));
   $('flip').addEventListener('click', change((s) => { s.view.flip = !s.view.flip; }));
-  $('zoom-in').addEventListener('click', () => editor.image && stage.zoomPicture(1.1));
-  $('zoom-out').addEventListener('click', () => editor.image && stage.zoomPicture(1 / 1.1));
+  $('zoom-in').addEventListener('click', () => stage.zoom(1.1));
+  $('zoom-out').addEventListener('click', () => stage.zoom(1 / 1.1));
   $('auto-tone').addEventListener('click', change((s) => {
     s.tone = autoTone(renderPicture({ image: editor.image, mask: editor.mask, state: s }), s.tone);
   }));
@@ -134,10 +136,12 @@ async function start() {
       editor.update((s) => { s.view = panView(s.view, windowOf(s), editor.image, x, y); });
       clearTimeout(nudgeTimer);
       nudgeTimer = setTimeout(() => editor.commit(), 350);
+    } else if (isUnit(editor.state) && cutout.key(key)) {
+      e.preventDefault();
     } else if (key === '+' || key === '=') {
-      stage.zoomPicture(1.02);
+      stage.zoom(1.02);
     } else if (key === '-') {
-      stage.zoomPicture(1 / 1.02);
+      stage.zoom(1 / 1.02);
     }
   });
 
