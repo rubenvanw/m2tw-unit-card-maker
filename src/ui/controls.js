@@ -27,6 +27,9 @@ const SLIDERS = {
     { path: 'bars.left', label: 'Left', min: 0, max: 80, step: 1, reset: 0, unit: ' px' },
     { path: 'bars.right', label: 'Right', min: 0, max: 80, step: 1, reset: 0, unit: ' px' },
   ],
+  cutout: [
+    { path: 'feather', label: 'Soft edges', min: 0, max: 5, step: 0.25, reset: 0, unit: ' px' },
+  ],
   effects: [
     { path: 'vignette', label: 'Dark edges', min: 0, max: 100, step: 1, reset: 0, unit: '%' },
   ],

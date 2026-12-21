@@ -11,6 +11,12 @@
     <button id="open" class="main">Open picture</button>
     <span id="picture-name"></span>
     <span class="space"></span>
+    <div class="choices" id="kinds">
+      <label><input type="radio" name="kind" value="info" data-value="kind"><span>Info card</span></label>
+      <label title="191 x 280, like the unit cards of the submod"><input type="radio" name="kind" value="unit-large" data-value="kind"><span>Unit card, large</span></label>
+      <label title="48 x 64, like the unit cards of the base game"><input type="radio" name="kind" value="unit-small" data-value="kind"><span>Unit card, small</span></label>
+    </div>
+    <span class="space"></span>
     <button id="undo" title="Ctrl+Z">Undo</button>
     <button id="redo" title="Ctrl+Y">Redo</button>
   </header>
@@ -47,8 +53,27 @@
             <figcaption id="compare-name"></figcaption>
           </figure>
         </div>
-        <p id="stats" class="note"></p>
+        <p id="stats" class="note info-only"></p>
         <button id="pick-compare">Compare with a card</button>
+      </section>
+
+      <section class="unit-only">
+        <h2>Cut-out</h2>
+        <div class="choices" id="tools">
+          <label title="M"><input type="radio" name="tool" value="move" checked><span>Move</span></label>
+          <label title="W"><input type="radio" name="tool" value="wand"><span>Magic wand</span></label>
+          <label title="E"><input type="radio" name="tool" value="erase"><span>Erase</span></label>
+          <label title="R"><input type="radio" name="tool" value="restore"><span>Restore</span></label>
+        </div>
+        <p id="tool-help" class="note"></p>
+        <div class="slider wand-only"><label for="tolerance">Tolerance</label><input type="range" id="tolerance" min="1" max="120" value="28"><output></output></div>
+        <label class="tick wand-only"><input type="checkbox" id="connected" checked> Only connected areas</label>
+        <div class="slider brush-only"><label for="brush">Brush size</label><input type="range" id="brush" min="2" max="120" value="24"><output></output></div>
+        <div data-sliders="cutout"></div>
+        <div class="row">
+          <button id="erase-all" title="Remove everything, then bring the soldier back with Restore">Erase all</button>
+          <button id="restore-all" title="Undo the whole cut-out">Restore all</button>
+        </div>
       </section>
 
       <section>
@@ -60,7 +85,7 @@
       <section>
         <h2>Tone</h2>
         <div class="row">
-          <button id="auto-tone" title="Match the brightness and contrast of the base game's cards">Auto tone</button>
+          <button id="auto-tone" class="info-only" title="Match the brightness and contrast of the base game's cards">Auto tone</button>
           <button id="reset-tone">Reset tone</button>
         </div>
         <div data-sliders="tone"></div>

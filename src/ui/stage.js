@@ -80,7 +80,7 @@ export class Stage {
     const useTool = this.tool && e.button === 0;
     if (!useTool && !this.tool && e.button !== 0) return;
     this.drag = { ...p, mode: useTool ? 'tool' : this.tool ? 'work' : 'picture' };
-    if (useTool) this.tool.start(this.sourceAt(p));
+    if (useTool) this.tool.start(this.sourceAt(p), e);
     else this.canvas.style.cursor = 'grabbing';
   }
 
@@ -116,9 +116,14 @@ export class Stage {
 
   wheel(e) {
     e.preventDefault();
+    this.zoom(Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0015)), this.position(e));
+  }
+
+  /** Zoom around a point: the work area while a tool is active, otherwise the picture inside the card. */
+  zoom(factor, point = null) {
     if (!this.editor.image) return;
-    const p = this.position(e);
-    const factor = Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0015));
+    const l = this.layout();
+    const p = point ?? { x: l.midX, y: l.midY };
     if (this.tool) {
       const zoom = Math.min(24, Math.max(0.5, this.work.zoom * factor));
       const k = zoom / this.work.zoom;
@@ -130,16 +135,9 @@ export class Stage {
         y: p.y - midY - (p.y - midY - this.work.y) * k,
       };
       this.draw();
-    } else {
-      this.zoomPicture(factor, p);
+      return;
     }
-  }
-
-  /** Zoom the picture inside the card, around a point or the middle. */
-  zoomPicture(factor, p = null) {
-    const l = this.layout();
-    const x = p ? (p.x - l.midX) / l.scale : 0;
-    const y = p ? (p.y - l.midY) / l.scale : 0;
+    const x = (p.x - l.midX) / l.scale, y = (p.y - l.midY) / l.scale;
     this.editor.update((s) => { s.view = zoomView(s.view, l.win, this.editor.image, factor, x, y); });
     clearTimeout(this.wheelTimer);
     this.wheelTimer = setTimeout(() => this.editor.commit(), 350);
