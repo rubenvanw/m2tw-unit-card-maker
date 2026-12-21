@@ -17,6 +17,8 @@
       <label title="48 x 64, like the unit cards of the base game"><input type="radio" name="kind" value="unit-small" data-value="kind"><span>Unit card, small</span></label>
     </div>
     <span class="space"></span>
+    <button id="open-project">Open project</button>
+    <button id="save-project" title="Save all settings, to change this card again later">Save project</button>
     <button id="undo" title="Ctrl+Z">Undo</button>
     <button id="redo" title="Ctrl+Y">Redo</button>
   </header>
@@ -41,6 +43,26 @@
     </section>
 
     <aside>
+      <section>
+        <h2>Save</h2>
+        <div class="field">
+          <label for="folder">Mod folder</label>
+          <div class="row"><select id="folder" hidden></select><button id="choose-folder">Choose folder</button></div>
+        </div>
+        <div class="field"><label for="faction">Faction</label><select id="faction"></select></div>
+        <div class="field">
+          <label for="unit">Unit</label>
+          <input type="text" id="unit" list="units" placeholder="dictionary name, such as fianna" spellcheck="false" autocomplete="off">
+          <datalist id="units"></datalist>
+        </div>
+        <p id="place" class="note"></p>
+        <div class="row">
+          <button id="save" class="main" title="Ctrl+S" disabled>Save to mod</button>
+          <button id="save-as">Save as file</button>
+          <button id="show-backups" title="Old cards that were replaced">Backups</button>
+        </div>
+      </section>
+
       <section>
         <h2>Real size</h2>
         <div class="cards">
@@ -113,6 +135,14 @@
       </section>
     </aside>
   </main>
+
+  <dialog id="ask" aria-labelledby="ask-title">
+    <form method="dialog">
+      <h2 id="ask-title"></h2>
+      <p id="ask-text"></p>
+      <div class="row"><button id="ask-yes" class="main" value="yes"></button><button value="no" autofocus>Cancel</button></div>
+    </form>
+  </dialog>
 
   <script type="module" src="app.js"></script>
 </body>

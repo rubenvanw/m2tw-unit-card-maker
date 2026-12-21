@@ -2,6 +2,19 @@
 
 export const $ = (id) => document.getElementById(id);
 
+/** Ask a yes or no question. Resolves to true only when the person agrees. */
+export function ask(title, text, yes) {
+  const box = $('ask');
+  $('ask-title').textContent = title;
+  $('ask-text').textContent = text;
+  $('ask-yes').textContent = yes;
+  box.returnValue = '';
+  box.showModal();
+  return new Promise((resolve) => {
+    box.addEventListener('close', () => resolve(box.returnValue === 'yes'), { once: true });
+  });
+}
+
 let timer;
 
 export function say(text, kind = 'info') {

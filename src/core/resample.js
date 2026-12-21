@@ -51,17 +51,19 @@ export function resample(image, rect, outW, outH, table, mask = null) {
   for (let y = top; y < bottom; y++) {
     for (let x = 0; x < outW; x++) {
       const { from, w } = cols[x];
+      const begin = Math.max(0, -from);
       const end = Math.min(w.length, width - from);
+      let at = y * width + from + begin;
+      let p = at * 4;
       let r = 0, g = 0, b = 0, a = 0;
-      for (let k = Math.max(0, -from); k < end; k++) {
-        const at = y * width + from + k;
-        const p = at * 4;
-        const alpha = mask ? (data[p + 3] * mask[at]) / 65025 : data[p + 3] / 255;
-        const wa = w[k] * alpha;
-        r += wa * table[data[p]];
-        g += wa * table[data[p + 1]];
-        b += wa * table[data[p + 2]];
-        a += wa;
+      for (let k = begin; k < end; k++, at++, p += 4) {
+        const alpha = data[p + 3] * (mask ? mask[at] : 255);
+        if (alpha === 0) continue;
+        const weight = (w[k] * alpha) / 65025;
+        r += weight * table[data[p]];
+        g += weight * table[data[p + 1]];
+        b += weight * table[data[p + 2]];
+        a += weight;
       }
       const d = ((y - top) * outW + x) * 4;
       mid[d] = r; mid[d + 1] = g; mid[d + 2] = b; mid[d + 3] = a;

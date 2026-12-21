@@ -11,7 +11,14 @@
     "start": "electron .",
     "test": "node --test test/*.test.js",
     "test:app": "node e2e/run.js",
-    "build": "electron-builder --win portable"
+    "build": "electron-builder --win portable --publish never"
+  },
+  "build": {
+    "appId": "nl.rubenvanw.unitcardmaker",
+    "files": ["src/**", "assets/**", "package.json"],
+    "electronLanguages": ["en-US"],
+    "win": { "icon": "build/icon.ico" },
+    "portable": { "artifactName": "Unit Card Maker.exe" }
   },
   "devDependencies": {
     "electron": "^45.8.2",
